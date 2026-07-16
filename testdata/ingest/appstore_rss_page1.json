@@ -1,0 +1,15 @@
+{
+  "feed": {
+    "entry": [
+      {
+        "id": { "label": "1234567890" },
+        "author": { "name": { "label": "Test User" } },
+        "im:rating": { "label": "4" },
+        "title": { "label": "Great app" },
+        "content": { "label": "Love booking buses" },
+        "im:version": { "label": "8.2.0" },
+        "updated": { "label": "2026-06-01T12:00:00-07:00" }
+      }
+    ]
+  }
+}

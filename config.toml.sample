@@ -1,0 +1,63 @@
+[server]
+# Bind address. Must be 127.0.0.1 or localhost (enforced at startup).
+address = "127.0.0.1:9000"
+
+[database]
+# Path to the SQLite database file (created on --install).
+path = "reviews.db"
+
+[app]
+google_play_package = "in.redbus.android"
+app_store_id = ""
+# Slug from the App Store URL: apps.apple.com/{country}/app/{slug}/id{id}
+app_store_slug = "some-app"
+app_store_country = "in"
+
+[ingest]
+# How far back --backfill reaches. Set to 0 for unlimited (as far as the
+# source allows; recommended for the first App Store Connect API backfill).
+backfill_months = 12
+request_delay = "500ms"
+
+[google_play]
+service_account_json = ""  # optional path to service account JSON
+
+[app_store]
+issuer_id = ""
+key_id = ""
+private_key_path = ""
+
+[tagging]
+rules_path = "rules.toml"
+batch_size = 100
+
+[analytics]
+recent_days = 7
+baseline_days = 28
+relative_threshold_pct = 50
+z_threshold = 2.0
+volume_floor = 5
+
+[notify]
+google_chat_enabled = false
+google_chat_webhook = ""
+min_severity = "medium"   # low | medium | high
+dashboard_url = "http://127.0.0.1:9000"
+
+[reports]
+period_days = 7
+recipients = ""       # comma-separated emails, e.g. "a@x.com, b@y.com"
+attach_csv = true
+
+[smtp]
+host = ""
+port = 587
+username = ""
+password = ""
+from = ""
+
+[llm]
+# Google Gemini API key. Leave empty to run rules-only (no LLM calls, no cost).
+api_key = ""
+model = "gemini-2.0-flash"
+base_url = ""  # optional override, default https://generativelanguage.googleapis.com/v1beta

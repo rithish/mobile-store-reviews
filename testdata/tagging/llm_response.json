@@ -1,0 +1,13 @@
+{
+  "candidates": [
+    {
+      "content": {
+        "parts": [
+          {
+            "text": "{\"type\":\"bug\",\"themes\":[\"payment\"],\"confidence\":0.82}"
+          }
+        ]
+      }
+    }
+  ]
+}

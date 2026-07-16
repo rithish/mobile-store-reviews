@@ -1,0 +1,8 @@
+/mobile-store-reviews
+*.db
+*.db-wal
+*.db-shm
+/config.toml
+# Secrets: App Store Connect private keys and local credential dirs
+*.p8
+/configs/

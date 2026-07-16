@@ -1,0 +1,37 @@
+{
+  "data": [
+    {
+      "type": "customerReviews",
+      "id": "9876543210",
+      "attributes": {
+        "rating": 5,
+        "title": "Excellent",
+        "body": "Love booking buses via API",
+        "reviewerNickname": "API Reviewer",
+        "createdDate": "2026-06-01T12:00:00Z",
+        "territory": "USA"
+      }
+    },
+    {
+      "type": "customerReviews",
+      "id": "9876543211",
+      "attributes": {
+        "rating": 2,
+        "title": "Slow",
+        "body": "App is slow sometimes",
+        "reviewerNickname": "Unhappy User",
+        "createdDate": "2026-05-15T08:30:00Z",
+        "territory": "IND"
+      }
+    }
+  ],
+  "links": {
+    "next": "https://api.appstoreconnect.apple.com/v1/apps/123/customerReviews?cursor=abc"
+  },
+  "meta": {
+    "paging": {
+      "total": 2,
+      "limit": 50
+    }
+  }
+}

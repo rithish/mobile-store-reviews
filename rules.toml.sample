@@ -1,0 +1,27 @@
+# Tagging rules: each rule matches a regex over review title+body and assigns
+# a type and/or a theme. Edit freely; restart not required for --retag.
+
+[[rule]]
+name = "payment_terms"
+pattern = "(?i)payment|upi|card declined|transaction failed|refund failed|money debited"
+theme = "payment"
+
+[[rule]]
+name = "login_terms"
+pattern = "(?i)login|log in|otp|sign in|password|authenticat"
+theme = "login_auth"
+
+[[rule]]
+name = "crash_terms"
+pattern = "(?i)crash|force close|app closes|anr|keeps stopping"
+type = "bug"
+
+[[rule]]
+name = "feature_request"
+pattern = "(?i)please add|would be nice|feature request|wish there was|should add"
+type = "feature"
+
+[[rule]]
+name = "refund_terms"
+pattern = "(?i)refund|cancellation|cancelled|money back"
+theme = "refund_cancellation"

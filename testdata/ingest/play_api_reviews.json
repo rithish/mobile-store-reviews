@@ -1,0 +1,48 @@
+{
+  "reviews": [
+    {
+      "reviewId": "gp:api-review-001",
+      "authorName": "API User",
+      "comments": [
+        {
+          "userComment": {
+            "text": "Great app from API",
+            "starRating": 5,
+            "lastModified": {
+              "seconds": "1735689600"
+            },
+            "appVersionName": "9.0.0",
+            "reviewerLanguage": "en"
+          }
+        }
+      ]
+    },
+    {
+      "reviewId": "gp:api-review-002",
+      "authorName": "Another User",
+      "comments": [
+        {
+          "userComment": {
+            "text": "Needs improvement",
+            "starRating": 3,
+            "lastModified": {
+              "seconds": "1735603200"
+            },
+            "appVersionName": "8.9.0"
+          }
+        },
+        {
+          "developerComment": {
+            "text": "Thanks for the feedback",
+            "lastModified": {
+              "seconds": "1735689600"
+            }
+          }
+        }
+      ]
+    }
+  ],
+  "tokenPagination": {
+    "nextPageToken": "next_api_token"
+  }
+}
