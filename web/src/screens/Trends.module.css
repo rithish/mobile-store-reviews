@@ -1,0 +1,26 @@
+.page { flex: 1; overflow-y: auto; padding: 28px 32px; }
+.toggleRow { display: flex; gap: 6px; margin-bottom: 20px; }
+.list { display: flex; flex-direction: column; gap: 12px; }
+
+.card {
+  background: var(--surface-card);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-card);
+  padding: 18px 20px;
+  cursor: pointer;
+  width: 100%;
+  text-align: left;
+  font-family: inherit;
+  display: block;
+}
+
+.cardHead { display: flex; align-items: center; justify-content: space-between; }
+.label { font-size: 14.5px; font-weight: 700; margin-bottom: 3px; }
+.sub { font-size: 12px; color: var(--text-muted); }
+.right { display: flex; align-items: center; gap: 14px; }
+.pct { font-size: 18px; font-weight: 700; }
+.z { font-size: 11px; color: var(--text-faint); }
+.expansion { margin-top: 16px; padding-top: 16px; border-top: 1px solid var(--subtle-fill); }
+.spark { display: flex; align-items: flex-end; gap: 3px; height: 50px; }
+.sparkBar { flex: 1; border-radius: 2px 2px 0 0; opacity: 0.75; min-height: 1px; }
+.empty { padding: 40px; text-align: center; color: var(--text-faint); font-size: 13px; }

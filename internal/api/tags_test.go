@@ -30,7 +30,7 @@ func TestLabelsAndHumanTagCorrection(t *testing.T) {
 		ReviewID: id, Dimension: tagging.DimensionType, Label: "other", Source: tagging.SourceRule,
 	}})
 
-	srv := httptest.NewServer(NewRouter(st))
+	srv := httptest.NewServer(NewRouter(st, Options{}))
 	defer srv.Close()
 
 	resp, err := http.Get(srv.URL + "/api/labels")

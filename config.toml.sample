@@ -7,6 +7,9 @@ address = "127.0.0.1:9000"
 path = "reviews.db"
 
 [app]
+# Display name shown in the dashboard. Defaults to the App Store slug,
+# then the Google Play package.
+# name = ""
 google_play_package = "in.redbus.android"
 app_store_id = ""
 # Slug from the App Store URL: apps.apple.com/{country}/app/{slug}/id{id}

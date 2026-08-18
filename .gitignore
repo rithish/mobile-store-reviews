@@ -6,3 +6,7 @@
 # Secrets: App Store Connect private keys and local credential dirs
 *.p8
 /configs/
+
+# Built dashboard assets (run `make web`); .gitkeep keeps go:embed valid
+/internal/api/static/*
+!/internal/api/static/.gitkeep

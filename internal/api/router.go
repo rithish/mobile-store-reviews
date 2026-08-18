@@ -7,12 +7,21 @@ import (
 	"git.redbus.com/platforms/mobile-store-reviews/internal/store"
 )
 
+// Options carries read-only config the API surfaces to the dashboard.
+type Options struct {
+	AppName           string
+	GooglePlayPackage string
+	AppStoreSlug      string
+	AppStoreID        string
+	AppStoreCountry   string
+}
+
 // NewRouter builds the HTTP handler tree.
-func NewRouter(st *store.Store) http.Handler {
+func NewRouter(st *store.Store, opts Options) http.Handler {
 	mux := http.NewServeMux()
 	mux.HandleFunc("GET /api/health", handleHealth)
 	if st != nil {
-		h := &handlers{store: st}
+		h := &handlers{store: st, opts: opts}
 		mux.HandleFunc("GET /api/metrics/daily", h.handleMetricsDaily)
 		mux.HandleFunc("GET /api/trends", h.handleTrends)
 		mux.HandleFunc("GET /api/overview", h.handleOverview)
@@ -21,6 +30,8 @@ func NewRouter(st *store.Store) http.Handler {
 		mux.HandleFunc("GET /api/labels", h.handleLabels)
 		mux.HandleFunc("GET /api/reports", h.handleReportsList)
 		mux.HandleFunc("GET /api/reports/{id}", h.handleReportByID)
+		mux.HandleFunc("GET /api/source", h.handleSource)
+		mux.HandleFunc("GET /api/sync-status", h.handleSyncStatus)
 		mux.Handle("/", newSPAHandler())
 	}
 	return mux
@@ -28,6 +39,7 @@ func NewRouter(st *store.Store) http.Handler {
 
 type handlers struct {
 	store *store.Store
+	opts  Options
 }
 
 func handleHealth(w http.ResponseWriter, _ *http.Request) {

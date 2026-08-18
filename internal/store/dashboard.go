@@ -3,6 +3,7 @@ package store
 import (
 	"context"
 	"fmt"
+	"strings"
 )
 
 // Overview holds headline dashboard KPIs.
@@ -21,6 +22,8 @@ type ReviewListItem struct {
 	Title      string   `json:"title"`
 	Body       string   `json:"body"`
 	CreatedAt  string   `json:"created_at"`
+	AppVersion string   `json:"app_version"`
+	Country    string   `json:"country"`
 	Type       string   `json:"type"`
 	TypeSource string   `json:"type_source"`
 	Themes     []string `json:"themes"`
@@ -58,6 +61,48 @@ type ReviewFilter struct {
 	Offset int
 }
 
+// splitThemes parses a comma-separated theme filter, dropping blanks.
+func splitThemes(raw string) []string {
+	out := []string{}
+	for _, part := range strings.Split(raw, ",") {
+		if trimmed := strings.TrimSpace(part); trimmed != "" {
+			out = append(out, trimmed)
+		}
+	}
+	return out
+}
+
+// reviewFilterClause builds the shared WHERE clause for ListReviews and
+// CountReviews. Both must use it so their notions of a filter cannot drift.
+// The table must be aliased "r" by the caller.
+func reviewFilterClause(f ReviewFilter) (string, []any) {
+	clause := "WHERE 1=1"
+	args := []any{}
+
+	if f.Store != "" {
+		clause += " AND r.store = ?"
+		args = append(args, f.Store)
+	}
+	if f.Type != "" {
+		clause += ` AND EXISTS (SELECT 1 FROM review_tags tt
+			WHERE tt.review_id = r.id AND tt.dimension = 'type' AND tt.label = ?)`
+		args = append(args, f.Type)
+	}
+	if themes := splitThemes(f.Theme); len(themes) > 0 {
+		placeholders := make([]string, len(themes))
+		for i, theme := range themes {
+			placeholders[i] = "?"
+			args = append(args, theme)
+		}
+		// EXISTS is boolean, so a review carrying several selected themes
+		// still yields exactly one row.
+		clause += ` AND EXISTS (SELECT 1 FROM review_tags tt
+			WHERE tt.review_id = r.id AND tt.dimension = 'theme'
+			  AND tt.label IN (` + strings.Join(placeholders, ",") + `))`
+	}
+	return clause, args
+}
+
 // ListReviews returns reviews newest-first with effective tags.
 func (s *Store) ListReviews(ctx context.Context, f ReviewFilter) ([]ReviewListItem, error) {
 	limit, offset := f.Limit, f.Offset
@@ -71,8 +116,10 @@ func (s *Store) ListReviews(ctx context.Context, f ReviewFilter) ([]ReviewListIt
 		offset = 0
 	}
 
-	rows, err := s.db.QueryContext(ctx, `
+	clause, args := reviewFilterClause(f)
+	query := `
 		SELECT r.id, r.store, r.rating, r.title, r.body, r.created_at,
+		  r.app_version, r.country,
 		  COALESCE((
 		    SELECT label FROM review_tags t
 		    WHERE t.review_id = r.id AND t.dimension = 'type'
@@ -86,18 +133,12 @@ func (s *Store) ListReviews(ctx context.Context, f ReviewFilter) ([]ReviewListIt
 		    LIMIT 1
 		  ), '') AS type_source
 		FROM reviews r
-		WHERE (? = '' OR r.store = ?)
-		  AND (? = '' OR EXISTS (
-		    SELECT 1 FROM review_tags tt
-		    WHERE tt.review_id = r.id AND tt.dimension = 'type' AND tt.label = ?
-		  ))
-		  AND (? = '' OR EXISTS (
-		    SELECT 1 FROM review_tags tt
-		    WHERE tt.review_id = r.id AND tt.dimension = 'theme' AND tt.label = ?
-		  ))
+		` + clause + `
 		ORDER BY r.created_at DESC
-		LIMIT ? OFFSET ?;
-	`, f.Store, f.Store, f.Type, f.Type, f.Theme, f.Theme, limit, offset)
+		LIMIT ? OFFSET ?;`
+	args = append(args, limit, offset)
+
+	rows, err := s.db.QueryContext(ctx, query, args...)
 	if err != nil {
 		return nil, fmt.Errorf("store: list reviews: %w", err)
 	}
@@ -107,7 +148,8 @@ func (s *Store) ListReviews(ctx context.Context, f ReviewFilter) ([]ReviewListIt
 	ids := []int64{}
 	for rows.Next() {
 		var item ReviewListItem
-		if err := rows.Scan(&item.ID, &item.Store, &item.Rating, &item.Title, &item.Body, &item.CreatedAt, &item.Type, &item.TypeSource); err != nil {
+		if err := rows.Scan(&item.ID, &item.Store, &item.Rating, &item.Title, &item.Body,
+			&item.CreatedAt, &item.AppVersion, &item.Country, &item.Type, &item.TypeSource); err != nil {
 			return nil, fmt.Errorf("store: scan review: %w", err)
 		}
 		item.Themes = []string{}
@@ -132,6 +174,16 @@ func (s *Store) ListReviews(ctx context.Context, f ReviewFilter) ([]ReviewListIt
 		}
 	}
 	return out, nil
+}
+
+// CountReviews returns how many reviews match a filter, ignoring Limit and Offset.
+func (s *Store) CountReviews(ctx context.Context, f ReviewFilter) (int, error) {
+	clause, args := reviewFilterClause(f)
+	var n int
+	if err := s.db.QueryRowContext(ctx, "SELECT COUNT(*) FROM reviews r "+clause+";", args...).Scan(&n); err != nil {
+		return 0, fmt.Errorf("store: count reviews: %w", err)
+	}
+	return n, nil
 }
 
 func (s *Store) themesForReviews(ctx context.Context, ids []int64) (map[int64][]string, error) {

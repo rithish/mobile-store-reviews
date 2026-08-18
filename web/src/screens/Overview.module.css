@@ -1,0 +1,51 @@
+.page { flex: 1; overflow-y: auto; padding: 28px 32px; }
+.kpiGrid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 16px; margin-bottom: 28px; }
+
+.card {
+  background: var(--surface-card);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-card);
+  padding: 20px;
+}
+
+.kpiCard { padding: 18px 20px; }
+.kpiLabel { font-size: 12px; color: var(--text-muted); margin-bottom: 8px; }
+.kpiValue { font-size: 26px; font-weight: 700; }
+
+.rowTwoOne { display: grid; grid-template-columns: 2fr 1fr; gap: 16px; margin-bottom: 16px; }
+.rowOneOne { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; margin-bottom: 16px; }
+
+.cardTitle { font-size: 13px; font-weight: 600; margin-bottom: 16px; }
+.cardTitleMuted { color: var(--text-faint); font-weight: 400; }
+
+.barLabel {
+  display: flex;
+  justify-content: space-between;
+  font-size: 11.5px;
+  color: var(--text-secondary);
+  margin-bottom: 4px;
+}
+
+.track { height: 6px; border-radius: 3px; background: var(--subtle-fill); overflow: hidden; }
+.trackLg { height: 8px; border-radius: 4px; }
+.fill { height: 100%; }
+
+.spikeStrip { display: flex; gap: 12px; flex-wrap: wrap; }
+
+.spikeCard {
+  flex: 1;
+  min-width: 180px;
+  border: 1px solid var(--border);
+  border-radius: var(--radius-panel);
+  padding: 14px;
+}
+
+.spikeHead {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-bottom: 6px;
+}
+
+.spikeLabel { font-size: 13px; font-weight: 600; }
+.spikeValue { font-size: 20px; font-weight: 700; }

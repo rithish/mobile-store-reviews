@@ -1,0 +1,84 @@
+.rail {
+  flex-shrink: 0;
+  background: var(--surface-card);
+  border-right: 1px solid var(--border);
+  display: flex;
+  flex-direction: column;
+  align-items: stretch;
+  padding: 16px 12px;
+  gap: 6px;
+  overflow: hidden;
+  width: 64px;
+  transition: width 0.16s ease;
+}
+
+.railExpanded { width: 188px; }
+
+.logoRow {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  margin-bottom: 18px;
+  padding: 0 1px;
+}
+
+.logoMark {
+  width: 32px;
+  height: 32px;
+  flex-shrink: 0;
+  border-radius: 8px;
+  background: var(--accent);
+  color: #fff;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-weight: 700;
+  font-size: 14px;
+}
+
+.item {
+  height: 40px;
+  min-height: 40px;
+  border-radius: 8px;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  cursor: pointer;
+  width: 100%;
+  overflow: hidden;
+  white-space: nowrap;
+  color: #9A9A92;
+  background: transparent;
+  border: none;
+  padding: 0;
+  justify-content: center;
+  font-family: inherit;
+  text-decoration: none;
+}
+
+.itemExpanded { padding: 0 13px; justify-content: flex-start; }
+.item:hover { background: var(--hover-fill); }
+.itemActive { color: var(--accent); background: var(--accent-tint-10); }
+
+.label { font-size: 13px; font-weight: 600; }
+.labelHidden { display: none; }
+
+.settings { margin-top: auto; }
+
+.toggle {
+  height: 32px;
+  border-radius: 8px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+  color: var(--text-faint);
+  width: 100%;
+  background: none;
+  border: none;
+}
+
+.toggle:hover { background: var(--hover-fill); }
+.toggleExpanded { justify-content: flex-end; padding: 0 13px; }
+.chevron { transition: transform 0.16s ease; }
+.chevronExpanded { transform: rotate(180deg); }

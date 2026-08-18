@@ -1,0 +1,53 @@
+.chip {
+  font-size: 12px;
+  padding: 5px 11px;
+  border-radius: var(--radius-chip);
+  border: 1px solid var(--border);
+  background: var(--surface-card);
+  color: var(--text-secondary);
+  cursor: pointer;
+  font-weight: 500;
+  font-family: inherit;
+}
+
+.chipActive {
+  border-color: var(--accent);
+  background: var(--accent-tint-08);
+  color: var(--accent);
+  font-weight: 600;
+}
+
+.pill {
+  border-radius: var(--radius-chip);
+  font-weight: 600;
+  text-transform: capitalize;
+  display: inline-block;
+}
+
+.pillSm { font-size: 11px; padding: 3px 10px; }
+.pillLg { font-size: 12px; padding: 4px 10px; }
+
+.stars { color: var(--star); font-weight: 600; }
+
+.badge {
+  width: 20px;
+  height: 20px;
+  border-radius: var(--radius-chip);
+  font-size: 9.5px;
+  font-weight: 700;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+}
+
+.dot {
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+  margin-left: 2px;
+  display: inline-block;
+}
+
+.chartRow { display: flex; align-items: flex-end; gap: 4px; }
+.bar { flex: 1; border-radius: 3px 3px 0 0; min-height: 1px; }
