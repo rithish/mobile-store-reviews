@@ -1,0 +1,24 @@
+.bar {
+  height: 56px;
+  flex-shrink: 0;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 0 24px;
+  border-bottom: 1px solid var(--border);
+  background: var(--surface-base);
+}
+
+.titles { display: flex; align-items: baseline; gap: 12px; }
+.title { font-size: 17px; font-weight: 700; }
+.subtitle { font-size: 13px; color: var(--text-muted); }
+
+.sync {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  font-size: 13px;
+  color: var(--text-muted);
+}
+
+.dot { width: 6px; height: 6px; border-radius: 50%; display: inline-block; }

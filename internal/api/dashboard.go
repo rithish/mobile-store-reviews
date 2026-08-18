@@ -28,16 +28,22 @@ func (h *handlers) handleReviews(w http.ResponseWriter, r *http.Request) {
 			offset = n
 		}
 	}
-	reviews, err := h.store.ListReviews(r.Context(), store.ReviewFilter{
+	filter := store.ReviewFilter{
 		Store:  r.URL.Query().Get("store"),
 		Type:   r.URL.Query().Get("type"),
 		Theme:  r.URL.Query().Get("theme"),
 		Limit:  limit,
 		Offset: offset,
-	})
+	}
+	reviews, err := h.store.ListReviews(r.Context(), filter)
 	if err != nil {
 		writeJSON(w, http.StatusInternalServerError, map[string]string{"error": err.Error()})
 		return
 	}
-	writeJSON(w, http.StatusOK, map[string]any{"reviews": reviews})
+	total, err := h.store.CountReviews(r.Context(), filter)
+	if err != nil {
+		writeJSON(w, http.StatusInternalServerError, map[string]string{"error": err.Error()})
+		return
+	}
+	writeJSON(w, http.StatusOK, map[string]any{"reviews": reviews, "total": total})
 }

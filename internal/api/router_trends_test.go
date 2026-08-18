@@ -26,7 +26,7 @@ func openTestStore(t *testing.T) *store.Store {
 
 func TestTrendsEndpointReturnsEmptyArrayNotNull(t *testing.T) {
 	st := openTestStore(t)
-	srv := httptest.NewServer(NewRouter(st))
+	srv := httptest.NewServer(NewRouter(st, Options{}))
 	defer srv.Close()
 
 	resp, err := http.Get(srv.URL + "/api/trends?status=active")

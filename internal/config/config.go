@@ -35,10 +35,34 @@ type DatabaseConfig struct {
 }
 
 type AppConfig struct {
+	Name              string `toml:"name"` // optional display name; see ResolveAppName
 	GooglePlayPackage string `toml:"google_play_package"`
 	AppStoreID        string `toml:"app_store_id"`   // numeric Apple app ID
 	AppStoreSlug      string `toml:"app_store_slug"` // URL slug from apps.apple.com (required for web fetch)
 	AppStoreCountry   string `toml:"app_store_country"`
+}
+
+// ResolveAppName picks the dashboard's display name, first non-empty wins:
+// the explicit name, then the App Store slug de-hyphenated and title-cased,
+// then the Google Play package verbatim.
+//
+// Deriving from the package's last dotted segment is deliberately avoided:
+// "in.redbus.android" would yield "android".
+func ResolveAppName(cfg AppConfig) string {
+	if cfg.Name != "" {
+		return cfg.Name
+	}
+	if cfg.AppStoreSlug != "" {
+		words := strings.Split(cfg.AppStoreSlug, "-")
+		for i, w := range words {
+			if w == "" {
+				continue
+			}
+			words[i] = strings.ToUpper(w[:1]) + w[1:]
+		}
+		return strings.Join(words, " ")
+	}
+	return cfg.GooglePlayPackage
 }
 
 type IngestConfig struct {

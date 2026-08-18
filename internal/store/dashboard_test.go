@@ -66,3 +66,30 @@ func TestOverviewStatsAndListReviews(t *testing.T) {
 		t.Error("expected themes on review")
 	}
 }
+
+func TestListReviewsIncludesMetaFields(t *testing.T) {
+	st := openTestDB(t)
+	ctx := context.Background()
+
+	if _, err := st.UpsertReviews(ctx, []ingest.Review{{
+		Store: ingest.StoreGooglePlay, ReviewID: "m1", Rating: 3,
+		Title: "meta", Body: "body", AppVersion: "4.2.1", Country: "IN",
+		CreatedAt: time.Date(2026, 6, 22, 0, 0, 0, 0, time.UTC),
+	}}); err != nil {
+		t.Fatal(err)
+	}
+
+	reviews, err := st.ListReviews(ctx, ReviewFilter{Limit: 10})
+	if err != nil {
+		t.Fatal(err)
+	}
+	if len(reviews) != 1 {
+		t.Fatalf("len(reviews) = %d, want 1", len(reviews))
+	}
+	if reviews[0].AppVersion != "4.2.1" {
+		t.Errorf("AppVersion = %q, want 4.2.1", reviews[0].AppVersion)
+	}
+	if reviews[0].Country != "IN" {
+		t.Errorf("Country = %q, want IN", reviews[0].Country)
+	}
+}

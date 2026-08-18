@@ -148,7 +148,13 @@ func main() {
 		return
 	}
 
-	handler := api.NewRouter(st)
+	handler := api.NewRouter(st, api.Options{
+		AppName:           config.ResolveAppName(cfg.App),
+		GooglePlayPackage: cfg.App.GooglePlayPackage,
+		AppStoreSlug:      cfg.App.AppStoreSlug,
+		AppStoreID:        cfg.App.AppStoreID,
+		AppStoreCountry:   cfg.App.AppStoreCountry,
+	})
 	log.Printf("listening on http://%s", cfg.Server.Address)
 	if err := http.ListenAndServe(cfg.Server.Address, handler); err != nil {
 		log.Fatalf("server: %v", err)

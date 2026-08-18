@@ -44,9 +44,11 @@ No external services required to run it.
   Chat, with de-duplication so you're not paged twice for the same trend.
 - **Reports** — a periodic HTML + CSV digest (top themes, biggest risers, low
   ratings) viewable in-app or emailed via SMTP.
-- **Dashboard** — an embedded web UI for overview stats, trend/spike drill
-  down, a filterable review list with inline tag correction, and report
-  history. No build step, no separate frontend deploy.
+- **Dashboard** — a React + Vite + TypeScript single-page app (Overview,
+  Inbox, Trends, Reports, Sources) with a filterable review list and inline
+  tag correction, spike drill down, and report history. Built with
+  `make web` and embedded into the Go binary via `go:embed` — no separate
+  frontend deploy.
 - **One artifact** — everything above ships in a single Go binary with an
   embedded SQLite database (WAL mode) and embedded static assets.
 
@@ -85,6 +87,10 @@ No external services required to run it.
 
 ## Quick start
 
+The dashboard's built assets are gitignored (see [Development](#development)), so
+`make build` — which runs `make web` before `go build` — must run once on a fresh clone
+before `go run .` will serve anything at `/`.
+
 ```bash
 cp config.toml.sample config.toml
 cp rules.toml.sample rules.toml
@@ -94,6 +100,7 @@ go run . --backfill --config config.toml    # first-time historical import
 go run . --tag --config config.toml         # tag everything backfilled
 go run . --analyze --config config.toml     # build metrics + detect trends
 
+make build                                  # builds the dashboard (gitignored) and the binary
 go run . --config config.toml
 # open http://127.0.0.1:9000
 ```
@@ -172,23 +179,28 @@ The dashboard is a thin client over a small JSON API:
 |---|---|---|
 | `GET` | `/api/health` | Liveness check |
 | `GET` | `/api/overview` | Summary stats (volume, rating, active spikes) |
-| `GET` | `/api/reviews` | Filterable review list (`store`, `type`, `theme`, `limit`, `offset`) |
+| `GET` | `/api/reviews` | Filterable review list (`store`, `type`, `theme`, `limit`, `offset`); `theme` accepts a comma-separated list; response includes a `total` count alongside `reviews` |
 | `PUT` | `/api/reviews/{id}/tags` | Set human-corrected `type`/`themes` for a review |
 | `GET` | `/api/labels` | Valid type/theme label taxonomy |
 | `GET` | `/api/metrics/daily` | Daily aggregates, optionally filtered by `dimension` |
 | `GET` | `/api/trends` | Detected trends, optionally filtered by `status` |
 | `GET` | `/api/reports` | Report history |
 | `GET` | `/api/reports/{id}` | A single report (add `?format=html` to view rendered) |
+| `GET` | `/api/source` | Configured app identity (name, store IDs) shown on the Sources screen |
+| `GET` | `/api/sync-status` | Most recent sync run's status/timestamp per source |
 
 ## Dashboard
 
-The embedded UI (no build step, served via `go:embed`) has four pages:
+The embedded UI is a React + Vite + TypeScript SPA (source in `web/`),
+compiled by `make web` and served straight out of the Go binary via
+`go:embed` — no separate frontend deploy. It has five screens:
 
 - **Overview** — headline stats and currently active spikes.
-- **Trends** — every detected trend with severity, % change, and z-score.
-- **Reviews** — the filterable review list with a **Correct** action to fix
+- **Inbox** — the filterable review list with a **Correct** action to fix
   wrong or ambiguous tags inline.
+- **Trends** — every detected trend with severity, % change, and z-score.
 - **Reports** — history of generated digests, viewable in-browser.
+- **Sources** — configured app identity and per-store sync status.
 
 ## Querying the database directly
 
@@ -207,8 +219,20 @@ access.
 ## Development
 
 ```bash
-go test ./...
+make web    # build the React dashboard into internal/api/static/
+make build  # make web, then go build ./...
+make test   # go test ./... and cd web && npm run test (vitest)
+
 go vet ./...
+```
+
+For frontend iteration with hot reload, run the Go server and the Vite dev
+server side by side — Vite proxies `/api/*` to the Go backend (see
+`web/vite.config.ts`):
+
+```bash
+go run . --config config.toml   # backend on :9000
+cd web && npm run dev           # frontend dev server, proxies /api to :9000
 ```
 
 Before cutting a release, work through `plans/BUILD-CHECKLIST.md` in the
@@ -230,7 +254,6 @@ re-test, and a `--pipeline` smoke test.
 ## Roadmap
 
 - In-process scheduler so periodic runs don't need external cron.
-- React/Vite dashboard (current UI is server-rendered vanilla JS/HTML/CSS).
 - Authentication / SSO in front of the dashboard and API.
 - Prebuilt release binaries and an optional `docker-compose.yml`.
 
